@@ -1,0 +1,151 @@
+﻿@model IEnumerable<BankConsumer.Models.BankPaymentModel>
+
+@{
+    ViewData["Title"] = "Index";
+}
+<h1>Payments</h1>
+
+<p>
+    <a asp-action="CreateSaveBankPayment">Create</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.VoucherNo)
+            </th>
+           
+            <th>
+                @Html.DisplayNameFor(model => model.BankAccountName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.CostCenterName)
+            </th>
+           
+            <th>
+                @Html.DisplayNameFor(model => model.JournalDate)
+            </th>
+           
+            
+            <th>
+                @Html.DisplayNameFor(model => model.TotalAmount)
+            </th>
+            
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+                <td>
+                    @Html.DisplayFor(modelItem => item.VoucherNo)
+                </td>
+           
+            <td>
+                @Html.DisplayFor(modelItem => item.BankAccountName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.CostCenterName)
+            </td>
+            
+            <td>
+                @Html.DisplayFor(modelItem => item.JournalDate)
+            </td>
+           
+         
+            <td>
+                @Html.DisplayFor(modelItem => item.TotalAmount)
+            </td>
+         
+            <td>
+                    @Html.ActionLink("Edit", "CreateSaveBankPayment", new { id = item.Id, }) |
+                    <a href="#" class="delete-link" data-id="@item.Id">Delete</a>
+                    @* @Html.ActionLink("Delete", "DeleteMaster", new { id = item.Id }) *@
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+<!-- Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Success</h5>
+               
+            </div>  
+            <div class="modal-body" id="modalBodyContent">
+               Are You Sure You Want To Delete This Data
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ok</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteButton">Yes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.min.js"></script>
+
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<script>
+
+    var deleteId = 0;
+
+    $(".delete-link").on("click", function (e) {
+        e.preventDefault();
+       
+       deleteId = $(this).data("id");
+        $("#deleteModal").modal("show");
+
+        $("#modalbodyContent").text("Are you sure you want to delete this record?");
+        $("#confirmDeleteButton").show();
+       
+    });
+
+    $("#confirmDeleteButton").on("click", function () {
+        $("#confirmDeleteButton").hide();/* .modal("hide"); */
+        $("#modalBodyContent").text("Deleting... Please wait...");
+     
+        $.ajax({
+            url: '/BankConsume/DeleteMaster/' + deleteId,
+            type: 'Get',
+            success: function (response) {
+                if (response.success) {
+                  
+                    $('tr').filter(function () {
+                        return $(this).find('.delete-link').data('id') == deleteId;
+                    }).remove();
+
+                   
+
+                  
+                    $("#modalBodyContent").text("Your data has been deleted successfully.");
+
+                  
+
+                   
+                } else {
+
+                    var errorMessage = response.message || "An error occurred while deleting the record.";
+                    $("#modalBodyContent").text("Error: " + errorMessage);
+                    $(".modal-footer").html('<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>');
+                }
+            },
+
+          
+            error: function (xhr, status, error) {
+                $("#modalBodyContent").text("An error occurred while deleting the item.");
+                $(".modal-footer").html('<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>');
+              
+                
+            }
+        });
+        return false;
+    });
+
+     
+</script>
